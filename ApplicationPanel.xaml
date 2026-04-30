@@ -1,0 +1,24 @@
+﻿<UserControl x:Class="DiagramDesigner.ApplicationPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             MinWidth="250"
+             Background="White">
+
+    <StackPanel Margin="10" VerticalAlignment="Top">
+
+        <!-- 标题 -->
+        <TextBlock Text="组件：" FontWeight="Bold" Margin="0,0,0,5"/>
+
+        <!-- 下拉列表 -->
+        <ComboBox x:Name="ComponentComboBox"
+                  DisplayMemberPath="DisplayName"
+                  SelectionChanged="ComponentComboBox_SelectionChanged"
+                  Width="200"/>
+
+        <Separator Margin="0,10,0,10"/>
+
+        <!-- 属性内容区域 -->
+        <StackPanel x:Name="PropertyStackPanel" />
+
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,11 @@
+﻿<Window x:Class="DiagramDesigner.PropertyWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Property Window" Height="200" Width="300">
+    <Grid Margin="10">
+        <StackPanel>
+            <TextBlock Text="组件类型：" FontWeight="Bold" Margin="0,0,0,5"/>
+            <TextBox Name="TagTextBox" IsReadOnly="True" />
+        </StackPanel>
+    </Grid>
+</Window>

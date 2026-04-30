@@ -1,0 +1,17 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:s="clr-namespace:DiagramDesigner"
+                    xmlns:c="clr-namespace:DiagramDesigner.Controls">
+    <s:Toolbox x:Key="SwitchesStencils" ItemSize="60,85">
+        <StackPanel ToolTip="L2 Switch" Tag="L2Switch" >
+            <Image Stretch="Fill" Source="../Images/L2Switch.png"    IsHitTestVisible="False"/>
+            <TextBlock Text="L2 Switch"  FontSize="10"    TextWrapping="Wrap"   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </StackPanel>
+
+        <StackPanel  ToolTip="L3 Switch" Tag="L3Switch">
+            <Image Stretch="Fill" Source="../Images/L3Switch.png"  IsHitTestVisible="False"/>
+            <TextBlock Text="L3 Switch" FontSize="10" TextWrapping="Wrap"   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </StackPanel>
+    </s:Toolbox>
+
+</ResourceDictionary>

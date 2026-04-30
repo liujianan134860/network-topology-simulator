@@ -1,0 +1,31 @@
+﻿<Window x:Class="DiagramDesigner.PropertyEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="属性编辑器" Height="300" Width="300">
+    <Grid Margin="10">
+        <StackPanel>
+            <TextBlock Text="组件类型：" FontWeight="Bold" Margin="0,0,0,5"/>
+            <TextBox Text="{Binding ComponentType}" IsReadOnly="True" />
+
+            <StackPanel x:Name="NodePanel" Visibility="Collapsed" Margin="0,10,0,0">
+                <TextBlock Text="包总数" Margin="0,5,0,0"/>
+                <TextBox Text="{Binding CustomerCountText, UpdateSourceTrigger=PropertyChanged}" />
+
+                <TextBlock Text="到达率" Margin="0,5,0,0"/>
+                <TextBox Text="{Binding ArrivalRateText, UpdateSourceTrigger=PropertyChanged}" />
+            </StackPanel>
+
+            <StackPanel x:Name="RouterPanel" Visibility="Collapsed" Margin="0,10,0,0">
+                <TextBlock Text="服务率" Margin="0,5,0,0"/>
+                <TextBox Text="{Binding ServiceRateText, UpdateSourceTrigger=PropertyChanged}" />
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</Window>
+
+
+
+
+
+
+

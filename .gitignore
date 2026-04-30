@@ -1,0 +1,24 @@
+# Build output
+bin/
+obj/
+publish/
+
+# Visual Studio files
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# ClickOnce signing key
+*.pfx
+
+# ReSharper
+_ReSharper*/
+*.ReSharper*
+
+# VS Code
+.vscode/
+
+# Logs
+*.log

@@ -1,0 +1,523 @@
+﻿<Window x:Class="DiagramDesigner.Window1"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:s="clr-namespace:DiagramDesigner"
+        xmlns:c="clr-namespace:DiagramDesigner.Controls"
+        xmlns:ribbon="clr-namespace:System.Windows.Controls.Ribbon;assembly=System.Windows.Controls.Ribbon"
+        xmlns:local="clr-namespace:DiagramDesigner"   
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        WindowStyle="None"
+        AllowsTransparency="False"
+        MaxHeight="{x:Static SystemParameters.MaximizedPrimaryScreenHeight}"
+        ResizeMode="CanResize"
+        Height="900" Width="1600">
+
+    <Window.Resources>
+        <Style x:Key="FlatButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#DDD"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+        <ContextMenu x:Key="DesignerCanvasContextMenu">
+            <MenuItem Header="Paste" Command="{x:Static ApplicationCommands.Paste}">
+                <MenuItem.Icon>
+                    <Image Source="Resources/Images/Paste.png" Width="16"/>
+                </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Select All" Command="{x:Static s:DesignerCanvas.SelectAll}"/>
+        </ContextMenu>
+        <RotateTransform x:Key="RotateText90" Angle="90"/>
+        <Style x:Key="NavRadioButtonStyle" TargetType="RadioButton">
+            <Setter Property="Width" Value="60"/>
+            <Setter Property="Height" Value="100"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="Black"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="GroupName" Value="NavGroup"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="border" Background="{TemplateBinding Background}"
+                        CornerRadius="10,0,0,10"
+                        BorderBrush="LightGray"
+                        BorderThickness="1"
+                        HorizontalAlignment="Right">
+                            <TextBlock Text="{TemplateBinding Content}"
+                               LayoutTransform="{StaticResource RotateText90}"
+                               VerticalAlignment="Center"
+                               HorizontalAlignment="Center"
+                               Padding="5,20"
+                               Foreground="{TemplateBinding Foreground}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#D0E0FF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#A0C0FF"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#90C3FF"/>
+                                <Setter Property="Foreground" Value="DarkBlue"/>
+                                <Setter TargetName="border" Property="BorderBrush" Value="DarkBlue"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </Window.Resources>
+    
+    <Grid>
+        <Border Background="#f4f4f4" Height="25" VerticalAlignment="Top" MouseDown="TitleBar_MouseDown">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <!-- 左边标题 -->
+                    <ColumnDefinition Width="*"/>
+                    <!-- 中间空白 + 菜单文字 -->
+                    <ColumnDefinition Width="Auto"/>
+                    <!-- 右边按钮 -->
+                </Grid.ColumnDefinitions>
+
+                <!-- 左边标题 -->
+                <TextBlock Text="Queue Solver"
+                   FontSize="12"
+                   FontWeight="Bold"
+                   Foreground="Black"
+                   VerticalAlignment="Center"
+                   Margin="10,0,0,0"
+                   Grid.Column="0"/>
+
+                <!-- 中间文字导航组 -->
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Grid.Column="1" HorizontalAlignment="Left" Margin="10,0,0,0">
+                    <!-- 分割线 -->
+                    <Border BorderBrush="Gray" BorderThickness="1,0,0,0" Margin="0,0,10,0" Width="1" Height="15"/>
+
+                    <TextBlock Text="File"
+                       Margin="10,0"
+                       Cursor="Hand"
+                       ToolTip="Open file menu"
+                       MouseEnter="NavText_MouseEnter"
+                       MouseLeave="NavText_MouseLeave"
+                       MouseDown="NavText_MouseDown"/>
+                    <TextBlock Text="Options"
+                       Margin="10,0"
+                       Cursor="Hand"
+                       ToolTip="Application settings"
+                       MouseEnter="NavText_MouseEnter"
+                       MouseLeave="NavText_MouseLeave"
+                       MouseDown="NavText_MouseDown"/>
+                    <TextBlock Text="Help"
+                       Margin="10,0"
+                       Cursor="Hand"
+                       ToolTip="Get help or documentation"
+                       MouseEnter="NavText_MouseEnter"
+                       MouseLeave="NavText_MouseLeave"
+                       MouseDown="NavText_MouseDown"/>
+                </StackPanel>
+
+                <!-- 右上角窗口控制按钮 -->
+                <StackPanel Orientation="Horizontal" Grid.Column="2" HorizontalAlignment="Right">
+                    <Button Background="Transparent" BorderThickness="0" Margin="0,0,10,0" Width="30" Height="25" Click="ToggleRibbonContent_Click">
+                        <Image Source="Resources/Images/toggle.png" Width="16" Height="16"/>
+                    </Button>
+                    <Border BorderBrush="Gray" BorderThickness="1,0,0,0" Margin="0,0,10,0" Width="1" Height="15"/>
+                    <Button Style="{StaticResource FlatButtonStyle}" Width="30" Height="25" Click="Minimize_Click">
+                        <TextBlock Text="—" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Button>
+                    <Button x:Name="MaxRestoreButton" Style="{StaticResource FlatButtonStyle}" Width="30" Height="25" Click="Maximize_Click">
+                        <TextBlock x:Name="MaxRestoreIcon" Text="🗖" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Button>
+                    <Button Style="{StaticResource FlatButtonStyle}" Width="30" Height="25" Click="Close_Click">
+                        <TextBlock Text="✕" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+
+        <!-- 主体内容 -->
+        <Grid Margin="0,25,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="4*"/>
+                <ColumnDefinition Width="7*"/>
+                <ColumnDefinition Width="24*"/>
+                <ColumnDefinition Width="466*"/>
+                <ColumnDefinition Width="299*"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="2.493"/>
+                <RowDefinition Height="3.867"/>
+                <RowDefinition Height="8"/>
+                <RowDefinition Height="41.2"/>
+                <RowDefinition x:Name="RibbonRow" Height="82.64"/>
+                <RowDefinition/>
+            </Grid.RowDefinitions>
+
+            <ribbon:Ribbon x:Name="MainRibbon" Grid.Row="0"  SelectionChanged="Ribbon_SelectionChanged" Grid.RowSpan="5" Grid.ColumnSpan="5" Loaded="Ribbon_Loaded" >
+                <ribbon:Ribbon.Resources>
+                    <Style x:Key="IconOnlyRibbonButtonStyle" TargetType="{x:Type ribbon:RibbonButton}">
+                        <Setter Property="Background" Value="Transparent"/>
+                        <Setter Property="BorderBrush" Value="Transparent"/>
+                        <Setter Property="BorderThickness" Value="1"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="{x:Type ribbon:RibbonButton}">
+                                    <Border x:Name="border"
+                                         Background="{TemplateBinding Background}"
+                                         BorderBrush="{TemplateBinding BorderBrush}"
+                                         BorderThickness="{TemplateBinding BorderThickness}"
+                                         CornerRadius="4"
+                                         Padding="4"
+                                         SnapsToDevicePixels="True">
+                                        <Grid>
+                                            <Image Source="{TemplateBinding LargeImageSource}"
+                                                 VerticalAlignment="Center"
+                                                 HorizontalAlignment="Center"
+                                                 Stretch="Uniform"
+                                                 Width="48" Height="48"/>
+                                            <!-- 固定图标大小 -->
+                                        </Grid>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="border" Property="Background" Value="#EEE"/>
+                                            <Setter TargetName="border" Property="BorderBrush" Value="#CCC"/>
+                                        </Trigger>
+                                        <Trigger Property="IsPressed" Value="True">
+                                            <Setter TargetName="border" Property="Background" Value="#DDD"/>
+                                            <Setter TargetName="border" Property="BorderBrush" Value="#AAA"/>
+                                        </Trigger>
+                                        <Trigger Property="IsEnabled" Value="False">
+                                            <Setter TargetName="border" Property="Opacity" Value="0.5"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ribbon:Ribbon.Resources>
+
+                <!-- Home Tab -->
+                <ribbon:RibbonTab Header="Home" x:Name="HomeTab">
+                    <ribbon:RibbonTab.Resources>
+                        <Style TargetType="ribbon:RibbonGroup">
+                            <Setter Property="Visibility" 
+                                    Value="{Binding IsRibbonContentVisible, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                        </Style>
+                    </ribbon:RibbonTab.Resources>
+                    <ribbon:RibbonGroup Header="File">
+                        <ribbon:RibbonButton Command="{x:Static ApplicationCommands.New}" 
+                               Label="New"
+                               LargeImageSource="Resources/Images/NewDocument.png"
+                               CommandTarget="{Binding ElementName=MyDesigner}"/>
+                        <ribbon:RibbonButton Command="{x:Static ApplicationCommands.Open}" 
+                               Label="Open"
+                               LargeImageSource="Resources/Images/OpenFolder.png"
+                               CommandTarget="{Binding ElementName=MyDesigner}"/>
+                        <ribbon:RibbonButton Command="{x:Static ApplicationCommands.Print}" 
+                               Label="Print"
+                               LargeImageSource="Resources/Images/Print.png"
+                               CommandTarget="{Binding ElementName=MyDesigner}"/>
+                    </ribbon:RibbonGroup>
+
+                    <ribbon:RibbonGroup Header="Clipboard">
+                        <ribbon:RibbonButton Command="{x:Static ApplicationCommands.Cut}" 
+                               Label="Cut"
+                               LargeImageSource="Resources/Images/Cut.png"
+                               CommandTarget="{Binding ElementName=MyDesigner}"/>
+                        <ribbon:RibbonButton Command="{x:Static ApplicationCommands.Copy}" 
+                               Label="Copy"
+                               LargeImageSource="Resources/Images/Copy.png"
+                               CommandTarget="{Binding ElementName=MyDesigner}"/>
+                        <ribbon:RibbonButton Command="{x:Static ApplicationCommands.Paste}" 
+                               Label="Paste"
+                               LargeImageSource="Resources/Images/Paste.png"
+                               CommandTarget="{Binding ElementName=MyDesigner}"/>
+                        <ribbon:RibbonButton Command="{x:Static ApplicationCommands.Delete}" 
+                               Label="Delete"
+                               LargeImageSource="Resources/Images/Delete.png"
+                               CommandTarget="{Binding ElementName=MyDesigner}"/>
+                    </ribbon:RibbonGroup>
+
+                    <ribbon:RibbonGroup Header="Rapid Configuration">
+                        <ribbon:RibbonButton Command="" 
+                               Label="Device"
+                               LargeImageSource="Resources/Images/RapidDevice.png"
+                               CommandTarget="{Binding ElementName=MyDesigner}"/>
+                        <ribbon:RibbonButton Command="" 
+                               Label="Link"
+                               LargeImageSource="Resources/Images/RapidLink.png"
+                               CommandTarget="{Binding ElementName=MyDesigner}"/>
+                        <ribbon:RibbonButton Command="" 
+                               Label="Application"
+                               LargeImageSource="Resources/Images/RapidApplication.png"
+                               CommandTarget="{Binding ElementName=MyDesigner}"/>
+                    </ribbon:RibbonGroup>
+
+                    <!--ribbon:RibbonGroup Header="Wired Links">
+                        <RibbonToggleButton x:Name="btnWiredLinkMode" Label="连线模式"
+                          
+                           LargeImageSource="Images/app-cbr.png" />
+
+                    </ribbon:RibbonGroup-->
+
+
+
+                    <ribbon:RibbonGroup Header="Tools">
+                        <ribbon:RibbonButton Label="Run Simulation" 
+                                 Click="btnRun_Click"
+                                 LargeImageSource="Resources/Images/Run.png"/>
+                        <ribbon:RibbonButton Label="Animate" 
+                                 Click="btnRun_Click"
+                                 LargeImageSource="Resources/Images/animate.png"/>
+                    </ribbon:RibbonGroup>
+                </ribbon:RibbonTab>
+                <!--Configure Reports Tab-->
+                <ribbon:RibbonTab Header="Configure Reports" x:Name="ConfigRepTab">
+                    <ribbon:RibbonGroup Header="View Results">
+                        <ribbon:RibbonButton Style="{StaticResource IconOnlyRibbonButtonStyle}"
+                                  Command="" 
+                                  LargeImageSource="Resources/Images/ViewResults.png"
+                                  CommandTarget="{Binding ElementName=MyDesigner}"/>
+                    </ribbon:RibbonGroup>
+                    <ribbon:RibbonGroup Header="Tabular Summary">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <CheckBox Content="Tabular Summary" IsChecked="True" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </ribbon:RibbonGroup>
+                    <ribbon:RibbonGroup Header="Traces">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <CheckBox Content="Traces" IsChecked="False" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </ribbon:RibbonGroup>
+                    <ribbon:RibbonGroup Header="Plots">
+                        <ribbon:RibbonButton Style="{StaticResource IconOnlyRibbonButtonStyle}"
+                                  Command="" 
+                                  LargeImageSource="Resources/Images/Plots.png"
+                                  CommandTarget="{Binding ElementName=MyDesigner}"/>
+                    </ribbon:RibbonGroup>
+                    <ribbon:RibbonGroup Header="RF Heatmap">
+                        <ribbon:RibbonButton Style="{StaticResource IconOnlyRibbonButtonStyle}"
+                            Command="" 
+                            LargeImageSource="Resources/Images/HeatMapViewer.png"
+                            CommandTarget="{Binding ElementName=MyDesigner}"/>
+                    </ribbon:RibbonGroup>
+                </ribbon:RibbonTab>
+
+                <!-- Show/Hide Info Tab -->
+                <ribbon:RibbonTab Header="Show/Hide Info" x:Name="ShowHideInfoTab">
+                    <!-- Device Properties Group -->
+                    <ribbon:RibbonGroup Header="Device Properties">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <CheckBox Content="Device Name" IsChecked="True" Grid.Row="1" Grid.Column="0" Margin="0,0,5,5"/>
+                            <CheckBox Content="Show Distance While Placing Device" IsChecked="True" Grid.Row="0" Grid.Column="1" Margin="5,0,0,5"/>
+                            <CheckBox Content="Device IP" IsChecked="False" Grid.Row="0" Grid.Column="0" Margin="0,0,5,5"/>
+                        </Grid>
+                    </ribbon:RibbonGroup>
+
+                    <!-- Links Group -->
+                    <ribbon:RibbonGroup Header="Links">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <CheckBox Content="Show Wired Link" IsChecked="True" Grid.Row="0" Grid.Column="0" Margin="0,0,5,5"/>
+                            <CheckBox Content="Show Wired Link Information" IsChecked="False" Grid.Row="0" Grid.Column="1" Margin="5,0,0,5"/>
+                            <CheckBox Content="Show Wireless Link" IsChecked="True" Grid.Row="1" Grid.Column="0" Margin="0,0,5,0"/>
+                        </Grid>
+                    </ribbon:RibbonGroup>
+
+                    <!-- Application Group -->
+                    <ribbon:RibbonGroup Header="Application">
+                        <StackPanel>
+                            <CheckBox Content="Show Application Flow" IsChecked="True" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </ribbon:RibbonGroup>
+
+                </ribbon:RibbonTab>
+
+                <!-- View Tab -->
+                <ribbon:RibbonTab Header="View" x:Name="ViewTab">
+                    <ribbon:RibbonGroup Header="Layout">
+                        <ribbon:RibbonButton Command="{x:Static s:DesignerCanvas.AlignLeft}"
+                                Label="Align Left"
+                                SmallImageSource="Resources/Images/AlignLeft.png"/>
+                        <ribbon:RibbonButton Command="{x:Static s:DesignerCanvas.AlignRight}"
+                                Label="Align Right"
+                                SmallImageSource="Resources/Images/AlignRight.png"/>
+                    </ribbon:RibbonGroup>
+                </ribbon:RibbonTab>
+            </ribbon:Ribbon>
+
+            <Grid Grid.Row="5" Margin="0,5,0,0" Grid.ColumnSpan="5">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="200"/>
+                    <ColumnDefinition x:Name="MiddleColumn" Width="85*"/>
+                    <ColumnDefinition  x:Name="CenterColumn"  Width="0*">
+                    <ColumnDefinition.Style>
+                            <Style TargetType="ColumnDefinition">
+                                <Setter Property="MinWidth" Value="0"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsPropertyVisible}" Value="True">
+                                        <DataTrigger.EnterActions>
+                                            <BeginStoryboard>
+                                                <Storyboard>
+                                                    <local:GridLengthAnimation
+                                        Storyboard.TargetProperty="Width"
+                                        From="0" To="300"
+                                        Duration="0:0:0.3"/>
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </DataTrigger.EnterActions>
+                                        <DataTrigger.ExitActions>
+                                            <BeginStoryboard>
+                                                <Storyboard>
+                                                    <local:GridLengthAnimation
+                                        Storyboard.TargetProperty="Width"
+                                        From="300" To="0"
+                                        Duration="0:0:0.2"/>
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </DataTrigger.ExitActions>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ColumnDefinition.Style>
+                    </ColumnDefinition>
+                    <ColumnDefinition Width="5*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="90*"/>
+                    <RowDefinition Height="5*"/>
+                </Grid.RowDefinitions>
+
+                <!-- 左侧导航栏 -->
+                <StackPanel Grid.Column="0" Margin="0,0,2,0">
+                    <Expander Header="Nodes" Content="{StaticResource NodesStencils}" IsExpanded="True"/>
+                    <Expander Header="Switches" Content="{StaticResource SwitchesStencils}" IsExpanded="True"/>
+                    <Expander Header="Access Points" Content="{StaticResource AccessPointsStencils}" IsExpanded="True"/>
+                    <Expander Header="Routers" Content="{StaticResource SymbolStencils}" IsExpanded="True"/>
+                    <Expander Header="Results" Content="{StaticResource ShapeStencils}" IsExpanded="True"/>
+                </StackPanel>
+
+                <!-- 左分隔条 -->
+                <GridSplitter Grid.Column="0" Width="1" Background="LightGray"
+                  VerticalAlignment="Stretch" HorizontalAlignment="Right"/>
+
+                <!-- 中间画布区域 -->
+                <Grid x:Name="RightCanvas" Grid.Column="1">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="90*"/>
+                        <RowDefinition Height="5*"/>
+                    </Grid.RowDefinitions>
+                   
+                    <!-- 顶部刻度 -->
+                    <Canvas x:Name="TopRuler" Grid.Row="0" Grid.Column="1" Height="30" Background="White"/>
+                    <!-- 左侧刻度 -->
+                    <Canvas x:Name="LeftRuler" Grid.Row="1" Grid.Column="0" Width="30" Background="White"/>
+                    <!-- 主画布区域 -->
+                    
+                        <ScrollViewer x:Name="MainScrollViewer"
+                          HorizontalScrollBarVisibility="Hidden"
+                          VerticalScrollBarVisibility="Hidden"
+                          PreviewMouseMove="MainScrollViewer_MouseMove"
+                          >  <!---->
+                          
+                            <s:DesignerCanvas x:Name="MyDesigner"
+                                  Background="White"
+                                  Width="3000"
+                                  Height="3000"
+                                  Focusable="true"
+                                  FocusVisualStyle="{x:Null}"
+                                  ContextMenu="{StaticResource DesignerCanvasContextMenu}"/>
+                        </ScrollViewer>
+                    
+
+                    <!-- 状态栏 -->
+                    <StatusBar Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Background="White">
+                        <StatusBarItem>
+                            <TextBlock x:Name="CursorPositionText" Text="X: 0, Y: 0"/>
+                        </StatusBarItem>
+                        <StatusBarItem>
+                            <TextBlock x:Name="ZoomRatioText" Text="Zoom: 100%"/>
+                        </StatusBarItem>
+                    </StatusBar>
+                </Grid>
+
+                <!-- 右分隔条 -->
+                <GridSplitter Grid.Column="1" Width="1" Background="LightGray"
+                 VerticalAlignment="Stretch" HorizontalAlignment="Right"/>
+
+                
+                   
+
+                 <!-- 属性面板 -->
+                <StackPanel Grid.Column="2" Background="White" x:Name="CenterPanel" Visibility="Collapsed">
+                    <DockPanel Background="#EEE" Height="30">
+                        <TextBlock x:Name="PageTitle" Text="Title" Margin="10,0" VerticalAlignment="Center" FontWeight="Bold"/>
+                        <Button Content=">>" Width="20" Height="20" Margin="0,5,5,5" Background="Transparent" BorderThickness="0"
+                HorizontalAlignment="Right" Click="CloseCenterPanel_Click"/>
+                    </DockPanel>
+
+                    <!-- 占位显示具体面板 -->
+                    <ContentControl x:Name="PropertyContent"/>
+                </StackPanel>
+
+
+                <!-- 垂直导航栏 -->
+                <Grid Grid.Column="3">
+                    <StackPanel x:Name="RightNavPanel" Background="White" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                        <RadioButton GroupName="RightNav" Style="{StaticResource NavRadioButtonStyle}" Content="Application" IsChecked="True" Checked="NavRadioButton_Checked"/>
+                        <RadioButton GroupName="RightNav" Style="{StaticResource NavRadioButtonStyle}" Content="Grid"  Checked="NavRadioButton_Checked"/>
+                        <RadioButton GroupName="RightNav" Style="{StaticResource NavRadioButtonStyle}" Content="Device" Checked="NavRadioButton_Checked"/>
+                        <RadioButton GroupName="RightNav" Style="{StaticResource NavRadioButtonStyle}" Content="Links" Checked="NavRadioButton_Checked"/>
+                        <RadioButton GroupName="RightNav" Style="{StaticResource NavRadioButtonStyle}" Content="Plots/Logs" Checked="NavRadioButton_Checked"/>
+                        <RadioButton GroupName="RightNav" Style="{StaticResource NavRadioButtonStyle}" Content="Errors" Checked="NavRadioButton_Checked"/>
+                    </StackPanel>
+                </Grid>
+
+            </Grid>
+
+        </Grid>
+    </Grid>
+
+
+</Window>

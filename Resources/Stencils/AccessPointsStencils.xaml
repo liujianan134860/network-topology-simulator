@@ -1,0 +1,14 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:s="clr-namespace:DiagramDesigner"
+                    xmlns:c="clr-namespace:DiagramDesigner.Controls">
+    <s:Toolbox x:Key="AccessPointsStencils" ItemSize="60,85">
+        <ItemsControl.Items>
+            <StackPanel  ToolTip="AccessPoint" Tag="AccessPoint">
+                <Image Stretch="Fill" Source="../Images/AccessPoint.png"  IsHitTestVisible="False"/>
+                <TextBlock Text="Access Point" FontSize="10" TextWrapping="Wrap"  HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </StackPanel>
+        </ItemsControl.Items>
+    </s:Toolbox>
+
+</ResourceDictionary>
