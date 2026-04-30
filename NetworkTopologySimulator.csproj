@@ -8,8 +8,8 @@
     <ProjectGuid>{B437DF5F-20E0-4082-A92E-5C1D9C31A8E9}</ProjectGuid>
     <OutputType>WinExe</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>DiagramDesigner</RootNamespace>
-    <AssemblyName>DiagramDesigner</AssemblyName>
+    <RootNamespace>NetworkTopologySimulator</RootNamespace>
+    <AssemblyName>NetworkTopologySimulator</AssemblyName>
     <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <ProjectTypeGuids>{60dc8134-eba5-43b8-bcc9-bb4bc16c2548};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
@@ -55,7 +55,7 @@
     <ManifestCertificateThumbprint>1EB4E4797CB0EB8315D2FD4163F4B8CDDE868527</ManifestCertificateThumbprint>
   </PropertyGroup>
   <PropertyGroup>
-    <ManifestKeyFile>DiagramDesigner_TemporaryKey.pfx</ManifestKeyFile>
+    <ManifestKeyFile>NetworkTopologySimulator_TemporaryKey.pfx</ManifestKeyFile>
   </PropertyGroup>
   <PropertyGroup>
     <GenerateManifests>true</GenerateManifests>
